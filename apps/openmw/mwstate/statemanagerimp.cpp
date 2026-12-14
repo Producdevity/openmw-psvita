@@ -68,7 +68,7 @@ namespace
     // Seekable RAM stream in fixed chunks: no contiguous growth.
     class VitaChunkedBuf final : public std::streambuf
     {
-        static constexpr std::size_t kChunk = 256 * 1024;
+        static constexpr std::size_t kChunk = 16 * 1024;
         std::vector<std::unique_ptr<char[]>> mChunks;
         std::size_t mPos = 0;
         std::size_t mSize = 0;
