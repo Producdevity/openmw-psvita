@@ -31,6 +31,17 @@ namespace Nif
         T mOutTan; // Only for Quadratic interpolation, and never for QuaternionKeyList
     };
 
+    // Quaternion key lists never use tangents (see KeyMapT::readQuadratic). osg::Quat is
+    // 4 doubles, so the generic KeyT cost 96 bytes per key (104 with the time). Keep only
+    // mValue; mInTan/mOutTan stay readable as static zeros so generic code still compiles.
+    template <>
+    struct KeyT<osg::Quat>
+    {
+        osg::Quat mValue;
+        static inline const osg::Quat mInTan{};
+        static inline const osg::Quat mOutTan{};
+    };
+
     template <typename T>
     struct TCBKey
     {
@@ -99,8 +110,13 @@ namespace Nif
                 nif->readVectorOfRecords(count, readTCBKey, tcbKeys);
                 generateTCBTangents(tcbKeys);
                 for (TCBKey<T>& tcbKey : tcbKeys)
-                    mKeys.emplace_back(tcbKey.mTime,
-                        KeyType{ std::move(tcbKey.mValue), std::move(tcbKey.mInTan), std::move(tcbKey.mOutTan) });
+                {
+                    if constexpr (std::is_same_v<T, osg::Quat>)
+                        mKeys.emplace_back(tcbKey.mTime, KeyType{ std::move(tcbKey.mValue) });
+                    else
+                        mKeys.emplace_back(tcbKey.mTime,
+                            KeyType{ std::move(tcbKey.mValue), std::move(tcbKey.mInTan), std::move(tcbKey.mOutTan) });
+                }
             }
             else if (mInterpolationType == InterpolationType_XYZ)
             {
