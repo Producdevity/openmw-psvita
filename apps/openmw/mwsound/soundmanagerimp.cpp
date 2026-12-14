@@ -681,7 +681,7 @@ namespace MWSound
 
 #ifdef __vita__
         // Cold one-shot: decode off-main, skip this roll.
-        if (!(mode & PlayMode::Loop) && mSoundBuffers.lookup(soundId) == nullptr)
+        if (mSoundBuffers.lookup(soundId) == nullptr)
         {
             vitaRequestSoundLoad(mSoundBuffers.getOrInsert(soundId));
             return nullptr;
@@ -756,7 +756,7 @@ namespace MWSound
 
 #ifdef __vita__
         // Cold one-shot: decode off-main, skip this roll.
-        if (!(mode & PlayMode::Loop) && mSoundBuffers.lookup(soundId) == nullptr)
+        if (mSoundBuffers.lookup(soundId) == nullptr)
         {
             vitaRequestSoundLoad(mSoundBuffers.getOrInsert(soundId));
             return nullptr;
@@ -795,7 +795,7 @@ namespace MWSound
 
 #ifdef __vita__
         // Cold one-shot: decode off-main, skip this roll.
-        if (!(mode & PlayMode::Loop) && mSoundBuffers.lookup(soundId) == nullptr)
+        if (mSoundBuffers.lookup(soundId) == nullptr)
         {
             vitaRequestSoundLoad(mSoundBuffers.getOrInsert(soundId));
             return nullptr;
