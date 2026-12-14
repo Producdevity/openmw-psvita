@@ -353,7 +353,11 @@ namespace MyGUIPlatform
         }
         else if (array->size() != mNeedVertexCount * sizeof(MyGUI::Vertex))
         {
-            array->resize(mNeedVertexCount * sizeof(MyGUI::Vertex));
+            const size_t needBytes = mNeedVertexCount * sizeof(MyGUI::Vertex);
+            // std::vector::resize doubles capacity; grow with 12.5% slack instead
+            if (needBytes > array->capacity())
+                array->reserve(needBytes + needBytes / 8);
+            array->resize(needBytes);
         }
 
         return (MyGUI::Vertex*)&(*array)[0];
