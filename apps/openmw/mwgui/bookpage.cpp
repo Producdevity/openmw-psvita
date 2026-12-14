@@ -1215,7 +1215,23 @@ namespace MWGui
 
         void createActiveFormats(std::shared_ptr<TypesetBookImpl> newBook)
         {
-            newBook->visitRuns(0, 0x7FFFFFFF, CreateActiveFormat(this));
+            // OMW_VITA: reserve vertices for the largest single page, not the whole book
+            if (newBook->mPages.empty())
+                newBook->visitRuns(0, 0x7FFFFFFF, CreateActiveFormat(this));
+            else
+            {
+                std::map<MyGUI::IFont*, int> maxCount;
+                for (const auto& page : newBook->mPages)
+                {
+                    for (auto& entry : mActiveTextFormats)
+                        entry.second->mCountVertex = 0;
+                    newBook->visitRuns(page.first, page.second, CreateActiveFormat(this));
+                    for (auto& entry : mActiveTextFormats)
+                        maxCount[entry.first] = std::max(maxCount[entry.first], entry.second->mCountVertex);
+                }
+                for (auto& entry : mActiveTextFormats)
+                    entry.second->mCountVertex = maxCount[entry.first];
+            }
 
             if (mNode != nullptr)
                 for (ActiveTextFormats::iterator i = mActiveTextFormats.begin(); i != mActiveTextFormats.end(); ++i)
